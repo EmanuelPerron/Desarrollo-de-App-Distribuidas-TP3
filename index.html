@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP3 - Ejercicios Fetch API JS | Ingeniería en Telecomunicaciones</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .exercise-section {
+            margin-bottom: 40px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            background: #f9f9f9;
+        }
+
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .exercise-title {
+            font-size: 1.5em;
+            color: #1e3c72;
+            font-weight: bold;
+        }
+
+        .exercise-concepts {
+            font-size: 0.85em;
+            color: #666;
+            font-style: italic;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-execute {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-execute:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-execute:active {
+            transform: translateY(0);
+        }
+
+        .btn-clear {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .btn-clear:hover {
+            background: #e0e0e0;
+        }
+
+        .resultado {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            margin-top: 15px;
+            min-height: 50px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table thead {
+            background: #667eea;
+            color: white;
+        }
+
+        table th, table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        table tbody tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .info-box h3 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        .info-box p {
+            margin: 8px 0;
+        }
+
+        h4 {
+            color: #1e3c72;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .estado-up {
+            background: #4caf50;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .estado-down {
+            background: #f44336;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .severidad-critica {
+            background: #d32f2f;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .severidad-alta {
+            background: #f57c00;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .severidad-media {
+            background: #fbc02d;
+            color: #333;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .severidad-baja {
+            background: #4caf50;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .error {
+            background: #ffebee;
+            border: 1px solid #f44336;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .exito {
+            background: #e8f5e9;
+            border: 1px solid #4caf50;
+            color: #2e7d32;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 5px 0;
+        }
+
+        .topologia {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .nodo {
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            border: 2px solid #ddd;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .nodo.estado-up {
+            border-color: #4caf50;
+            background: #f1f8f6;
+        }
+
+        .nodo.estado-down {
+            border-color: #f44336;
+            background: #fdf1f1;
+        }
+
+        .nodo .icono {
+            display: block;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .nodo .etiqueta {
+            display: block;
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .reporte {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .reporte p {
+            margin: 10px 0;
+        }
+
+        footer {
+            background: #f5f5f5;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .breadcrumb {
+            background: #f0f0f0;
+            padding: 10px 20px;
+            margin: -30px -30px 20px -30px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .breadcrumb em {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .exercise-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .button-group {
+                width: 100%;
+                margin-top: 10px;
+            }
+
+            button {
+                flex: 1;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            table th, table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌐 Ejercicios Fetch API JavaScript</h1>
+            <p>Ingeniería en Telecomunicaciones | Desarrollo de Aplicaciones Distribuidas 2026</p>
+        </header>
+
+        <div class="content">
+            <!-- EJERCICIO 1 -->
+            <div class="exercise-section">
+                <div class="breadcrumb">
+                    <em>Tema:</em> fetch() básico · .then() · Response.json() · Tabla dinámica
+                </div>
+                <div class="exercise-header">
+                    <div>
+                        <div class="exercise-title">Ejercicio 1: Inventario de Dispositivos de Red</div>
+                        <div class="exercise-concepts">GET /api/dispositivos</div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-execute" onclick="ejercicio1()">▶ Ejecutar</button>
+                        <button class="btn-clear" onclick="document.getElementById('resultado-ej1').innerHTML = ''">✕ Limpiar</button>
+                    </div>
+                </div>
+                <div id="resultado-ej1" class="resultado">
+                    <p style="color: #999;">Los resultados aparecerán aquí...</p>
+                </div>
+            </div>
+
+            <!-- EJERCICIO 2 -->
+            <div class="exercise-section">
+                <div class="breadcrumb">
+                    <em>Tema:</em> URL dinámica · async/await · Error 404 · Template literals
+                </div>
+                <div class="exercise-header">
+                    <div>
+                        <div class="exercise-title">Ejercicio 2: Consulta de Dispositivo por ID</div>
+                        <div class="exercise-concepts">GET /api/dispositivos/:id</div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-execute" onclick="ejercicio2()">▶ Ejecutar</button>
+                        <button class="btn-clear" onclick="document.getElementById('resultado-ej2').innerHTML = ''">✕ Limpiar</button>
+                    </div>
+                </div>
+                <div id="resultado-ej2" class="resultado">
+                    <p style="color: #999;">Los resultados aparecerán aquí...</p>
+                </div>
+            </div>
+
+            <!-- EJERCICIO 3 -->
+            <div class="exercise-section">
+                <div class="breadcrumb">
+                    <em>Tema:</em> URLSearchParams · Query string · Filtrado · Cálculo de utilización
+                </div>
+                <div class="exercise-header">
+                    <div>
+                        <div class="exercise-title">Ejercicio 3: Interfaces de Red con Query Parameters</div>
+                        <div class="exercise-concepts">GET /api/interfaces?dispositivo_id=N</div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-execute" onclick="ejercicio3()">▶ Ejecutar</button>
+                        <button class="btn-clear" onclick="document.getElementById('resultado-ej3').innerHTML = ''">✕ Limpiar</button>
+                    </div>
+                </div>
+                <div id="resultado-ej3" class="resultado">
+                    <p style="color: #999;">Los resultados aparecerán aquí...</p>
+                </div>
+            </div>
+
+            <!-- EJERCICIO 4 -->
+            <div class="exercise-section">
+                <div class="breadcrumb">
+                    <em>Tema:</em> Array.filter() · Cache local · Búsqueda · Sin segunda petición
+                </div>
+                <div class="exercise-header">
+                    <div>
+                        <div class="exercise-title">Ejercicio 4: Gestión de VLANs con Filtrado Local</div>
+                        <div class="exercise-concepts">GET /api/vlans</div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-execute" onclick="ejercicio4()">▶ Ejecutar</button>
+                        <button class="btn-clear" onclick="document.getElementById('resultado-ej4').innerHTML = ''">✕ Limpiar</button>
+                    </div>
+                </div>
+                <div id="resultado-ej4" class="resultado">
+                    <p style="color: #999;">Los resultados aparecerán aquí...</p>
+                </div>
+            </div>
+
+            <!-- EJERCICIO 5 -->
+            <div class="exercise-section">
+                <div class="breadcrumb">
+                    <em>Tema:</em> Múltiples params · Promise chaining · .sort() · Severidad
+                </div>
+                <div class="exercise-header">
+                    <div>
+                        <div class="exercise-title">Ejercicio 5: Sistema de Alertas con Múltiples Filtros</div>
+                        <div class="exercise-concepts">GET /api/alertas?severidad=&estado=</div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-execute" onclick="ejercicio5()">▶ Ejecutar</button>
+                        <button class="btn-clear" onclick="document.getElementById('resultado-ej5').innerHTML = ''">✕ Limpiar</button>
+                    </div>
+                </div>
+                <div id="resultado-ej5" class="resultado">
+                    <p style="color: #999;">Los resultados aparecerán aquí...</p>
+                </div>
+            </div>
+
+            <!-- EJERCICIO 6 -->
+            <div class="exercise-section">
+                <div class="breadcrumb">
+                    <em>Tema:</em> POST · Headers · JSON.stringify() · Body
+                </div>
+                <div class="exercise-header">
+                    <div>
+                        <div class="exercise-title">Ejercicio 6: Simulación de Ping — Petición POST</div>
+                        <div class="exercise-concepts">POST /api/ping { host: '...' }</div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-execute" onclick="ejercicio6()">▶ Ejecutar</button>
+                        <button class="btn-clear" onclick="document.getElementById('resultado-ej6').innerHTML = ''">✕ Limpiar</button>
+                    </div>
+                </div>
+                <div id="resultado-ej6" class="resultado">
+                    <p style="color: #999;">Los resultados aparecerán aquí...</p>
+                </div>
+            </div>
+
+            <!-- EJERCICIO 7 -->
+            <div class="exercise-section">
+                <div class="breadcrumb">
+                    <em>Tema:</em> Promise.all() · Paralelo · Desestructuración · Performance
+                </div>
+                <div class="exercise-header">
+                    <div>
+                        <div class="exercise-title">Ejercicio 7: Protocolos de Enrutamiento — Promise.all()</div>
+                        <div class="exercise-concepts">GET /api/protocolos + /api/trafico</div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-execute" onclick="ejercicio7()">▶ Ejecutar</button>
+                        <button class="btn-clear" onclick="document.getElementById('resultado-ej7').innerHTML = ''">✕ Limpiar</button>
+                    </div>
+                </div>
+                <div id="resultado-ej7" class="resultado">
+                    <p style="color: #999;">Los resultados aparecerán aquí...</p>
+                </div>
+            </div>
+
+            <!-- EJERCICIO 8 -->
+            <div class="exercise-section">
+                <div class="breadcrumb">
+                    <em>Tema:</em> JSON jerárquico · Renderizado · Nodos y enlaces · Estado visual
+                </div>
+                <div class="exercise-header">
+                    <div>
+                        <div class="exercise-title">Ejercicio 8: Visualización de Topología de Red</div>
+                        <div class="exercise-concepts">GET /api/topologia</div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-execute" onclick="ejercicio8()">▶ Ejecutar</button>
+                        <button class="btn-clear" onclick="document.getElementById('resultado-ej8').innerHTML = ''">✕ Limpiar</button>
+                    </div>
+                </div>
+                <div id="resultado-ej8" class="resultado">
+                    <p style="color: #999;">Los resultados aparecerán aquí...</p>
+                </div>
+            </div>
+
+            <!-- EJERCICIO 9 -->
+            <div class="exercise-section">
+                <div class="breadcrumb">
+                    <em>Tema:</em> Fetch encadenado · Validación de IP · Enriquecimiento · Async/await
+                </div>
+                <div class="exercise-header">
+                    <div>
+                        <div class="exercise-title">Ejercicio 9: Consulta DNS y Geolocalización IP</div>
+                        <div class="exercise-concepts">GET /api/ipinfo/:ip → /api/dns</div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-execute" onclick="ejercicio9()">▶ Ejecutar</button>
+                        <button class="btn-clear" onclick="document.getElementById('resultado-ej9').innerHTML = ''">✕ Limpiar</button>
+                    </div>
+                </div>
+                <div id="resultado-ej9" class="resultado">
+                    <p style="color: #999;">Los resultados aparecerán aquí...</p>
+                </div>
+            </div>
+
+            <!-- EJERCICIO 10 -->
+            <div class="exercise-section">
+                <div class="breadcrumb">
+                    <em>Tema:</em> Promise.allSettled() · fulfilled/rejected · Reporte · Resiliencia
+                </div>
+                <div class="exercise-header">
+                    <div>
+                        <div class="exercise-title">Ejercicio 10: Dashboard de SLA — Promise.allSettled()</div>
+                        <div class="exercise-concepts">GET /api/sla + /api/dispositivos + /api/alertas</div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-execute" onclick="ejercicio10()">▶ Ejecutar</button>
+                        <button class="btn-clear" onclick="document.getElementById('resultado-ej10').innerHTML = ''">✕ Limpiar</button>
+                    </div>
+                </div>
+                <div id="resultado-ej10" class="resultado">
+                    <p style="color: #999;">Los resultados aparecerán aquí...</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>📚 TP3 - Ejercicios Fetch API JavaScript | Universidad FCVyT | Ingeniería en Telecomunicaciones 2026</p>
+            <p style="margin-top: 10px; font-size: 0.85em;">Toda la data se simula con un <strong>fakeFetch</strong> basado en db.json</p>
+        </footer>
+    </div>
+
+    <!-- Script -->
+    <script src="app.js"></script>
+</body>
+</html>
